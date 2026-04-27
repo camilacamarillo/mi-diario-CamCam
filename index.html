@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diario de Gratitud CamCam</title>
+    
+    <!-- Google Fonts: Quicksand -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        * {
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #E0C3FC 0%, #8EC5FC 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .glassmorphism {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+        }
+
+        .rounded-24 {
+            border-radius: 24px;
+        }
+
+        .header-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .greeting-text {
+            font-size: 1.125rem;
+            font-weight: 500;
+            color: rgba(0, 0, 0, 0.7);
+        }
+
+        .streak-counter {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .mood-selector {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .mood-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 24px;
+            font-size: 2rem;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: all 300ms ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mood-btn:hover {
+            transform: scale(1.1);
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .mood-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: rgba(255, 255, 255, 0.8);
+            transform: scale(1.15);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .input-field {
+            background: rgba(255, 255, 255, 0.25);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 24px;
+            padding: 1rem 1.5rem;
+            font-size: 1rem;
+            color: rgba(0, 0, 0, 0.8);
+            transition: all 300ms ease;
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        .input-field::placeholder {
+            color: rgba(0, 0, 0, 0.5);
+        }
+
+        .input-field:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.35);
+            border-color: rgba(255, 255, 255, 0.6);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.2);
+        }
+
+        .input-label {
+            font-size: 1rem;
+            font-weight: 600;
+            color: rgba(0, 0, 0, 0.7);
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .save-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 700;
+            font-size: 1.125rem;
+            padding: 1rem 2rem;
+            border-radius: 24px;
+            border: none;
+            cursor: pointer;
+            transition: all 300ms ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .save-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .save-button:active {
+            transform: scale(0.98);
+        }
+
+        .pulse-animation {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+            }
+            50% {
+                box-shadow: 0 12px 40px rgba(102, 126, 234, 0.6);
+            }
+        }
+
+        .polaroid-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 24px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            transition: all 300ms ease;
+            transform: rotate(-1deg);
+        }
+
+        .polaroid-card:nth-child(even) {
+            transform: rotate(1deg);
+        }
+
+        .polaroid-card:hover {
+            transform: translateY(-5px) rotate(0deg);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-date {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: rgba(0, 0, 0, 0.6);
+            margin-bottom: 0.5rem;
+        }
+
+        .card-mood {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-content {
+            font-size: 0.95rem;
+            color: rgba(0, 0, 0, 0.7);
+            line-height: 1.6;
+        }
+
+        .card-content p {
+            margin-bottom: 0.75rem;
+        }
+
+        .card-content strong {
+            color: rgba(0, 0, 0, 0.9);
+            font-weight: 600;
+        }
+
+        .delete-btn {
+            background: rgba(245, 87, 108, 0.2);
+            color: #f5576c;
+            border: 1px solid rgba(245, 87, 108, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 600;
+            transition: all 300ms ease;
+            margin-top: 1rem;
+        }
+
+        .delete-btn:hover {
+            background: rgba(245, 87, 108, 0.3);
+            border-color: rgba(245, 87, 108, 0.6);
+        }
+
+        .history-container {
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+
+        .history-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .history-container::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .history-container::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+        }
+
+        .history-container::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: rgba(0, 0, 0, 0.6);
+            font-size: 1rem;
+        }
+
+        .empty-state-emoji {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .section-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: rgba(0, 0, 0, 0.8);
+            margin-bottom: 1.5rem;
+        }
+
+        .transition-300 {
+            transition: all 300ms ease;
+        }
+
+        @media (max-width: 768px) {
+            .header-title {
+                font-size: 1.875rem;
+            }
+
+            .mood-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 1.5rem;
+            }
+
+            .section-title {
+                font-size: 1.5rem;
+            }
+
+            .history-container {
+                max-height: 400px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header-title {
+                font-size: 1.5rem;
+            }
+
+            .mood-btn {
+                width: 45px;
+                height: 45px;
+                font-size: 1.25rem;
+            }
+
+            .save-button {
+                width: 100%;
+                padding: 0.875rem 1.5rem;
+            }
+
+            .input-field {
+                padding: 0.875rem 1rem;
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-2xl mx-auto">
+        <!-- Header Section -->
+        <div class="glassmorphism rounded-24 p-6 md:p-8 mb-8 text-center">
+            <h1 class="header-title mb-4">Diario de Gratitud CamCam</h1>
+            <div class="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-8">
+                <div class="greeting-text" id="greeting">Buenos días ☀️</div>
+                <div class="streak-counter">
+                    <span>🔥</span>
+                    <span id="streakCount">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Daily Entry Form Section -->
+        <div class="glassmorphism rounded-24 p-6 md:p-8 mb-8">
+            <h2 class="section-title text-center">¿Cómo te sientes hoy?</h2>
+
+            <!-- Mood Selector -->
+            <div class="mood-selector mb-8">
+                <button class="mood-btn transition-300" data-mood="0" title="Muy feliz">🤩</button>
+                <button class="mood-btn transition-300" data-mood="1" title="Feliz">😊</button>
+                <button class="mood-btn transition-300" data-mood="2" title="Neutral">😐</button>
+                <button class="mood-btn transition-300" data-mood="3" title="Pensativo">☁️</button>
+                <button class="mood-btn transition-300" data-mood="4" title="Cansado">😴</button>
+            </div>
+
+            <!-- Input Fields -->
+            <form id="entryForm" class="space-y-6">
+                <div>
+                    <label class="input-label">1. Algo que me hizo sonreír</label>
+                    <input type="text" id="smile" class="input-field w-full" placeholder="Escribe algo que te hizo sonreír hoy..." maxlength="200">
+                </div>
+
+                <div>
+                    <label class="input-label">2. Algo que aprendí</label>
+                    <input type="text" id="learned" class="input-field w-full" placeholder="¿Qué aprendiste hoy?" maxlength="200">
+                </div>
+
+                <div>
+                    <label class="input-label">3. Alguien a quien agradezco</label>
+                    <input type="text" id="grateful" class="input-field w-full" placeholder="¿A quién quieres agradecer?" maxlength="200">
+                </div>
+
+                <div class="text-center">
+                    <button type="submit" class="save-button pulse-animation">✨ Guardar mi Magia ✨</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- History Section -->
+        <div class="glassmorphism rounded-24 p-6 md:p-8">
+            <h2 class="section-title text-center">Mi Historial de Gratitud</h2>
+            <div class="history-container" id="historyContainer">
+                <div class="empty-state">
+                    <div class="empty-state-emoji">📝</div>
+                    <p>Aún no hay entradas. ¡Comienza a escribir tu primer gratitud!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DATA MANAGEMENT ====================
+        const STORAGE_KEY = 'gratitudDiary';
+        const STREAK_KEY = 'gratitudStreak';
+        const LAST_ENTRY_KEY = 'lastEntryDate';
+
+        const moodEmojis = ['🤩', '😊', '😐', '☁️', '😴'];
+
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeApp();
+        });
+
+        function initializeApp() {
+            setGreeting();
+            updateStreakCounter();
+            renderHistory();
+            attachEventListeners();
+        }
+
+        // ==================== GREETING LOGIC ====================
+        function setGreeting() {
+            const hour = new Date().getHours();
+            const greetingEl = document.getElementById('greeting');
+            
+            if (hour < 12) {
+                greetingEl.textContent = 'Buenos días ☀️';
+            } else if (hour < 18) {
+                greetingEl.textContent = 'Buenas tardes 🌤️';
+            } else {
+                greetingEl.textContent = 'Buenas noches 🌙';
+            }
+        }
+
+        // ==================== STREAK COUNTER ====================
+        function updateStreakCounter() {
+            const today = new Date().toDateString();
+            const lastEntry = localStorage.getItem(LAST_ENTRY_KEY);
+            let streak = parseInt(localStorage.getItem(STREAK_KEY)) || 0;
+
+            if (lastEntry !== today) {
+                const yesterday = new Date();
+                yesterday.setDate(yesterday.getDate() - 1);
+                
+                if (lastEntry === yesterday.toDateString()) {
+                    streak++;
+                } else if (lastEntry !== today) {
+                    streak = 1;
+                }
+            }
+
+            document.getElementById('streakCount').textContent = streak;
+        }
+
+        function incrementStreak() {
+            const today = new Date().toDateString();
+            const lastEntry = localStorage.getItem(LAST_ENTRY_KEY);
+
+            if (lastEntry !== today) {
+                let streak = parseInt(localStorage.getItem(STREAK_KEY)) || 0;
+                streak++;
+                localStorage.setItem(STREAK_KEY, streak);
+                localStorage.setItem(LAST_ENTRY_KEY, today);
+                document.getElementById('streakCount').textContent = streak;
+            }
+        }
+
+        // ==================== MOOD SELECTOR ====================
+        function attachEventListeners() {
+            const moodBtns = document.querySelectorAll('.mood-btn');
+            moodBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    moodBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                });
+            });
+
+            document.getElementById('entryForm').addEventListener('submit', handleFormSubmit);
+        }
+
+        // ==================== FORM SUBMISSION ====================
+        function handleFormSubmit(e) {
+            e.preventDefault();
+
+            const selectedMood = document.querySelector('.mood-btn.active');
+            if (!selectedMood) {
+                alert('Por favor, selecciona tu estado de ánimo');
+                return;
+            }
+
+            const smile = document.getElementById('smile').value.trim();
+            const learned = document.getElementById('learned').value.trim();
+            const grateful = document.getElementById('grateful').value.trim();
+
+            if (!smile || !learned || !grateful) {
+                alert('Por favor, completa todos los campos');
+                return;
+            }
+
+            const moodIndex = parseInt(selectedMood.dataset.mood);
+            const entry = {
+                id: Date.now(),
+                date: new Date().toLocaleDateString('es-ES', { 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                }),
+                mood: moodEmojis[moodIndex],
+                smile,
+                learned,
+                grateful
+            };
+
+            saveEntry(entry);
+            triggerConfetti();
+            incrementStreak();
+            resetForm();
+            renderHistory();
+        }
+
+        // ==================== STORAGE OPERATIONS ====================
+        function saveEntry(entry) {
+            const entries = getEntries();
+            entries.unshift(entry);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+        }
+
+        function getEntries() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            return data ? JSON.parse(data) : [];
+        }
+
+        function deleteEntry(id) {
+            if (confirm('¿Estás seguro de que deseas eliminar esta entrada?')) {
+                let entries = getEntries();
+                entries = entries.filter(entry => entry.id !== id);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+                renderHistory();
+            }
+        }
+
+        // ==================== FORM RESET ====================
+        function resetForm() {
+            document.getElementById('entryForm').reset();
+            document.querySelectorAll('.mood-btn').forEach(btn => btn.classList.remove('active'));
+        }
+
+        // ==================== HISTORY RENDERING ====================
+        function renderHistory() {
+            const entries = getEntries();
+            const container = document.getElementById('historyContainer');
+
+            if (entries.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-emoji">📝</div>
+                        <p>Aún no hay entradas. ¡Comienza a escribir tu primer gratitud!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = entries.map(entry => `
+                <div class="polaroid-card mb-4">
+                    <div class="card-date">${entry.date}</div>
+                    <div class="card-mood">${entry.mood}</div>
+                    <div class="card-content">
+                        <p><strong>😊 Sonrisa:</strong> ${entry.smile}</p>
+                        <p><strong>📚 Aprendizaje:</strong> ${entry.learned}</p>
+                        <p><strong>❤️ Gratitud:</strong> ${entry.grateful}</p>
+                    </div>
+                    <button class="delete-btn" onclick="deleteEntry(${entry.id})">🗑️ Eliminar</button>
+                </div>
+            `).join('');
+        }
+
+        // ==================== CONFETTI ANIMATION ====================
+        function triggerConfetti() {
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#667eea', '#764ba2', '#f093fb', '#f5576c', '#8EC5FC', '#E0C3FC']
+            });
+
+            setTimeout(() => {
+                confetti({
+                    particleCount: 50,
+                    spread: 100,
+                    origin: { y: 0.5 }
+                });
+            }, 200);
+        }
+    </script>
+</body>
+</html>
